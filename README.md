@@ -23,12 +23,13 @@ Requiere JDK 17 o superior.
 
 ```bash
 javac -d out $(find src -name "*.java")
-java -cp out sistemaimpresion.Main
+java -cp out sistemaimpresion.VentanaPrincipal   # interfaz gráfica (Swing)
+java -cp out sistemaimpresion.Main               # menú de consola
 ```
 
 ## Uso
 
-El menú permite ver o modificar la configuración (usuarios, documentos, capacidad de la cola,
+La interfaz gráfica tiene un panel de configuración, ejecución de pruebas manuales o completas, una pestaña de comparación con gráfico de barras, el detalle de cada prueba y el registro en vivo. El menú de consola permite ver o modificar la configuración (usuarios, documentos, capacidad de la cola,
 páginas, tiempo por página, repeticiones, intervalos), ejecutar una prueba manual
 (con interrupción simulada opcional), ejecutar todas las pruebas y ver el resumen final.
 
