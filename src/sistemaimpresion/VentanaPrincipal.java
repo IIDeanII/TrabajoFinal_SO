@@ -44,6 +44,22 @@ import sistemaimpresion.sistema.ConfiguracionSimulacion;
 /** Interfaz gráfica (Swing) del sistema de impresión concurrente. */
 public class VentanaPrincipal extends JFrame {
 
+    /** Escala de la interfaz: según el ancho de pantalla, o fija con -Dgui.escala=2.0 */
+    private static final float ESCALA = calcularEscala();
+
+    private static float calcularEscala() {
+        String fija = System.getProperty("gui.escala");
+        if (fija != null) {
+            return Float.parseFloat(fija);
+        }
+        int ancho = java.awt.Toolkit.getDefaultToolkit().getScreenSize().width;
+        return Math.max(1f, ancho / 1400f);
+    }
+
+    private static int esc(int valor) {
+        return Math.round(valor * ESCALA);
+    }
+
     private static final String[] MECANISMOS = {
         "1. Semáforos", "2. Monitores", "3. Mutex", "4. Spinlocks",
         "5. Paso de mensajes", "6. Operaciones atómicas"
@@ -108,8 +124,10 @@ public class VentanaPrincipal extends JFrame {
             cargarConfiguracion();
         });
 
-        setMinimumSize(new Dimension(1300, 800));
         pack();
+        java.awt.Dimension pantalla = java.awt.Toolkit.getDefaultToolkit().getScreenSize();
+        setSize(Math.min(esc(1000), pantalla.width * 9 / 10),
+                Math.min(Math.max(getHeight(), esc(620)), pantalla.height * 9 / 10));
         setLocationRelativeTo(null);
     }
 
@@ -181,27 +199,27 @@ public class VentanaPrincipal extends JFrame {
         izquierdo.add(javax.swing.Box.createVerticalStrut(10));
         izquierdo.add(todas);
         izquierdo.add(javax.swing.Box.createVerticalGlue());
-        izquierdo.setPreferredSize(new Dimension(440, 700));
+        izquierdo.setPreferredSize(new Dimension(esc(330), 100));
         return izquierdo;
     }
 
     private JTabbedPane panelCentral() {
         JTable tablaResumen = new JTable(modeloResumen);
-        tablaResumen.setRowHeight(32);
+        tablaResumen.setRowHeight(esc(24));
         tablaResumen.setFillsViewportHeight(true);
         JTable tablaDetalle = new JTable(modeloDetalle);
-        tablaDetalle.setRowHeight(30);
+        tablaDetalle.setRowHeight(esc(22));
         tablaDetalle.setFillsViewportHeight(true);
 
         JPanel resumen = new JPanel(new BorderLayout(0, 10));
         resumen.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
         JScrollPane scrollResumen = new JScrollPane(tablaResumen);
-        scrollResumen.setPreferredSize(new Dimension(400, 140));
+        scrollResumen.setPreferredSize(new Dimension(400, esc(110)));
         resumen.add(scrollResumen, BorderLayout.NORTH);
         resumen.add(grafico, BorderLayout.CENTER);
 
         log.setEditable(false);
-        log.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 16));
+        log.setFont(new Font(Font.MONOSPACED, Font.PLAIN, esc(12)));
 
         JTabbedPane tabs = new JTabbedPane();
         tabs.addTab("Comparación", resumen);
@@ -371,7 +389,7 @@ public class VentanaPrincipal extends JFrame {
 
         PanelGrafico() {
             setBorder(BorderFactory.createTitledBorder("Tiempo total promedio (s) por mecanismo"));
-            setPreferredSize(new Dimension(400, 280));
+            setPreferredSize(new Dimension(400, esc(220)));
         }
 
         void establecer(List<String[]> filas) {
@@ -401,12 +419,12 @@ public class VentanaPrincipal extends JFrame {
             if (max <= 0) {
                 max = 1;
             }
-            int izq = 40, der = 20, arriba = 30, abajo = 35;
+            int izq = esc(30), der = esc(15), arriba = esc(25), abajo = esc(30);
             int ancho = getWidth() - izq - der;
             int alto = getHeight() - arriba - abajo;
             int n = nombres.size();
             int paso = ancho / n;
-            int barra = Math.min(90, paso * 2 / 3);
+            int barra = Math.min(esc(70), paso * 2 / 3);
             g2.setColor(Color.GRAY);
             g2.setStroke(new BasicStroke(1f));
             g2.drawLine(izq, arriba + alto, izq + ancho, arriba + alto);
@@ -430,7 +448,7 @@ public class VentanaPrincipal extends JFrame {
                 g2.setColor(getForeground());
                 String nombre = nombres.get(i);
                 g2.drawString(nombre, x + (barra - g2.getFontMetrics().stringWidth(nombre)) / 2,
-                        arriba + alto + 20);
+                        arriba + alto + esc(16));
             }
             g2.dispose();
         }
@@ -452,7 +470,7 @@ public class VentanaPrincipal extends JFrame {
         } catch (Exception e) {
             // se usa el aspecto por defecto
         }
-        ampliarFuentes(Float.parseFloat(System.getProperty("gui.escala", "1.35")));
+        ampliarFuentes(ESCALA);
         SwingUtilities.invokeLater(() -> new VentanaPrincipal().setVisible(true));
     }
 }
