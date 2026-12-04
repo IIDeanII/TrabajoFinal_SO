@@ -108,7 +108,7 @@ public class VentanaPrincipal extends JFrame {
             cargarConfiguracion();
         });
 
-        setMinimumSize(new Dimension(1000, 650));
+        setMinimumSize(new Dimension(1300, 800));
         pack();
         setLocationRelativeTo(null);
     }
@@ -181,16 +181,16 @@ public class VentanaPrincipal extends JFrame {
         izquierdo.add(javax.swing.Box.createVerticalStrut(10));
         izquierdo.add(todas);
         izquierdo.add(javax.swing.Box.createVerticalGlue());
-        izquierdo.setPreferredSize(new Dimension(330, 600));
+        izquierdo.setPreferredSize(new Dimension(440, 700));
         return izquierdo;
     }
 
     private JTabbedPane panelCentral() {
         JTable tablaResumen = new JTable(modeloResumen);
-        tablaResumen.setRowHeight(24);
+        tablaResumen.setRowHeight(32);
         tablaResumen.setFillsViewportHeight(true);
         JTable tablaDetalle = new JTable(modeloDetalle);
-        tablaDetalle.setRowHeight(22);
+        tablaDetalle.setRowHeight(30);
         tablaDetalle.setFillsViewportHeight(true);
 
         JPanel resumen = new JPanel(new BorderLayout(0, 10));
@@ -201,7 +201,7 @@ public class VentanaPrincipal extends JFrame {
         resumen.add(grafico, BorderLayout.CENTER);
 
         log.setEditable(false);
-        log.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+        log.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 16));
 
         JTabbedPane tabs = new JTabbedPane();
         tabs.addTab("Comparación", resumen);
@@ -436,12 +436,23 @@ public class VentanaPrincipal extends JFrame {
         }
     }
 
+    /** Agranda todas las fuentes de la interfaz (útil en pantallas de alta resolución). */
+    private static void ampliarFuentes(float escala) {
+        for (java.util.Map.Entry<Object, Object> e : new ArrayList<>(UIManager.getDefaults().entrySet())) {
+            if (e.getValue() instanceof javax.swing.plaf.FontUIResource f) {
+                UIManager.put(e.getKey(), new javax.swing.plaf.FontUIResource(
+                        f.deriveFont(f.getSize2D() * escala)));
+            }
+        }
+    }
+
     public static void main(String[] args) {
         try {
             UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
         } catch (Exception e) {
             // se usa el aspecto por defecto
         }
+        ampliarFuentes(Float.parseFloat(System.getProperty("gui.escala", "1.35")));
         SwingUtilities.invokeLater(() -> new VentanaPrincipal().setVisible(true));
     }
 }
