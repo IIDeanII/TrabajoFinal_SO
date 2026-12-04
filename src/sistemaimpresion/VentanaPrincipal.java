@@ -109,6 +109,13 @@ public class VentanaPrincipal extends JFrame {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         redirigirSalida();
         cargarConfiguracion();
+        Font fuente = UIManager.getFont("Label.font");
+        chkInterrupcion.setFont(fuente);
+        comboMecanismo.setFont(fuente);
+        btnManual.setFont(fuente);
+        btnTodas.setFont(fuente);
+        btnRestablecer.setFont(fuente);
+        estado.setFont(fuente);
 
         JPanel raiz = new JPanel(new BorderLayout(10, 10));
         raiz.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
@@ -205,9 +212,13 @@ public class VentanaPrincipal extends JFrame {
 
     private JTabbedPane panelCentral() {
         JTable tablaResumen = new JTable(modeloResumen);
+        tablaResumen.setFont(UIManager.getFont("Label.font"));
+        tablaResumen.getTableHeader().setFont(UIManager.getFont("Label.font"));
         tablaResumen.setRowHeight(esc(24));
         tablaResumen.setFillsViewportHeight(true);
         JTable tablaDetalle = new JTable(modeloDetalle);
+        tablaDetalle.setFont(UIManager.getFont("Label.font"));
+        tablaDetalle.getTableHeader().setFont(UIManager.getFont("Label.font"));
         tablaDetalle.setRowHeight(esc(22));
         tablaDetalle.setFillsViewportHeight(true);
 
@@ -229,7 +240,11 @@ public class VentanaPrincipal extends JFrame {
     }
 
     private static JSpinner spinner(int valor, int min, int max) {
-        return new JSpinner(new SpinnerNumberModel(valor, min, max, 1));
+        JSpinner s = new JSpinner(new SpinnerNumberModel(valor, min, max, 1));
+        Font f = UIManager.getFont("Label.font");
+        s.setFont(f);
+        ((JSpinner.DefaultEditor) s.getEditor()).getTextField().setFont(f);
+        return s;
     }
 
     // ---------- Configuración ----------
@@ -454,13 +469,22 @@ public class VentanaPrincipal extends JFrame {
         }
     }
 
-    /** Agranda todas las fuentes de la interfaz (útil en pantallas de alta resolución). */
+    /**
+     * Agranda todas las fuentes de la interfaz. Primero se resuelven todas (Nimbus las define
+     * de forma diferida a partir de "defaultFont") y recién después se reemplazan, para no escalar dos veces.
+     */
     private static void ampliarFuentes(float escala) {
-        for (java.util.Map.Entry<Object, Object> e : new ArrayList<>(UIManager.getDefaults().entrySet())) {
-            if (e.getValue() instanceof javax.swing.plaf.FontUIResource f) {
-                UIManager.put(e.getKey(), new javax.swing.plaf.FontUIResource(
-                        f.deriveFont(f.getSize2D() * escala)));
+        javax.swing.UIDefaults defaults = UIManager.getLookAndFeelDefaults();
+        java.util.Map<Object, Font> resueltas = new java.util.HashMap<>();
+        for (Object clave : new ArrayList<>(defaults.keySet())) {
+            Font f = defaults.getFont(clave);
+            if (f != null) {
+                resueltas.put(clave, f);
             }
+        }
+        for (java.util.Map.Entry<Object, Font> e : resueltas.entrySet()) {
+            Font f = e.getValue();
+            UIManager.put(e.getKey(), new javax.swing.plaf.FontUIResource(f.deriveFont(f.getSize2D() * escala)));
         }
     }
 
