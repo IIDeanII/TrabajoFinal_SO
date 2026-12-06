@@ -50,8 +50,20 @@ SistemaImpresion/
 
 Requiere JDK 17 o superior.
 
+Desde la carpeta `SistemaImpresion`:
+
+**Linux / macOS**
+
 ```bash
 javac -d out $(find src -name "*.java")
+java -cp out sistemaimpresion.VentanaPrincipal   # interfaz gráfica (Swing)
+java -cp out sistemaimpresion.Main               # menú de consola
+```
+
+**Windows (PowerShell)**
+
+```powershell
+javac -d out (Get-ChildItem -Recurse src -Filter *.java).FullName
 java -cp out sistemaimpresion.VentanaPrincipal   # interfaz gráfica (Swing)
 java -cp out sistemaimpresion.Main               # menú de consola
 ```
